@@ -114,7 +114,7 @@ footer p{margin-bottom:8px}
     </div>
     <div>
       <div class="price">$360,000<small>$90,000 PER APPROVED HOME SITE</small></div>
-      <div class="cta"><a class="btn" href="4309-The-Plaza-Builder-Site-Sheet.pdf" download>Download site sheet</a><a class="btn ghost" href="tel:+15089542159">Call Ryan</a></div>
+      <div class="cta"><a class="btn" href="#contact" role="button" data-gate="4309-The-Plaza-Builder-Site-Sheet.pdf" data-doc="Site sheet">Download site sheet</a><a class="btn ghost" href="tel:+15089542159">Call Ryan</a></div>
     </div>
   </div>
   <div class="chips">
@@ -246,7 +246,7 @@ footer p{margin-bottom:8px}
     </div>
     <div class="act">
       <a class="btn" href="mailto:ryan.palmer@theagencyre.com?subject=4309%20The%20Plaza%20builder%20packet">Email for the packet</a>
-      <a class="btn ghost" href="4309-The-Plaza-Builder-Site-Sheet.pdf" download>Site sheet (PDF)</a>
+      <a class="btn ghost" href="#contact" role="button" data-gate="4309-The-Plaza-Builder-Site-Sheet.pdf" data-doc="Site sheet">Site sheet (PDF)</a>
     </div>
   </div>
 </div></section>
@@ -267,5 +267,73 @@ footer p{margin-bottom:8px}
   document.addEventListener('keydown',function(e){ if(e.key==='Escape') lb.classList.remove('on'); });
 })();
 </script>
+<!--gate-->
+<style>
+#gate{border:0;padding:0;margin:auto;width:min(440px,calc(100vw - 32px));background:#fff;color:#0B0B0B;font:300 17px/1.55 "Barlow","Roboto",system-ui,sans-serif}
+#gate::backdrop{background:rgba(0,0,0,.6)}
+#gate form,#gate .done{padding:34px 30px 30px;position:relative}
+#gate h3{font-weight:400;font-size:26px;line-height:1.2;margin:0 34px 8px 0}
+#gate p{margin:0 0 18px;font-size:16px}
+#gate label{display:block;font-size:14px;margin:0 0 14px}
+#gate input{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:13px 12px;font:400 17px/1.2 inherit;font-family:inherit;border:1px solid #8a857d;border-radius:0;background:#fff;color:#0B0B0B}
+#gate input:focus-visible,#gate button:focus-visible,#gate a:focus-visible{outline:2px solid #ED2127;outline-offset:2px}
+#gate .go{display:block;width:100%;box-sizing:border-box;text-align:center;margin-top:6px;padding:15px;border:0;background:#0B0B0B;color:#fff;font:500 17px/1.2 inherit;font-family:inherit;cursor:pointer;text-decoration:none}
+#gate .go[disabled]{opacity:.6}
+#gate .x{position:absolute;top:14px;right:14px;width:44px;height:44px;border:0;background:none;font-size:28px;line-height:1;cursor:pointer;color:#0B0B0B}
+#gate .fine{font-size:13px;color:#5f5b55;margin:14px 0 0}
+#gate .err{color:#b3151a;font-size:15px;margin:0 0 12px}
+#gate .hp{position:absolute;left:-9999px}
+#gate [hidden]{display:none}
+</style>
+<dialog id="gate" aria-labelledby="gateT">
+  <form novalidate>
+    <button type="button" class="x" aria-label="Close">&times;</button>
+    <h3 id="gateT"></h3>
+    <p>Enter your email and it&rsquo;ll download.</p>
+    <label>Name<input name="name" autocomplete="name"></label>
+    <label>Email<input name="email" type="email" autocomplete="email" inputmode="email" required></label>
+    <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <p class="err" role="alert" hidden></p>
+    <button class="go">Download</button>
+    <p class="fine">Ryan Palmer may email you about this property.</p>
+  </form>
+  <div class="done" hidden>
+    <button type="button" class="x" aria-label="Close">&times;</button>
+    <h3>You&rsquo;re all set</h3>
+    <p>If it didn&rsquo;t start, tap below.</p>
+    <a class="go" target="_blank" rel="noopener">Open the file</a>
+  </div>
+</dialog>
+<script>
+(() => {
+  const PROPERTY = '4309 The Plaza', FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSePlPz0Ip5nCqgzmkyTAgdCnlXImIb8WXJYG2Lyh9CCRl5jKg/formResponse';
+  const F = {email: 'entry.1840881751', name: 'entry.1998878921', property: 'entry.1366760277', doc: 'entry.206331157'};
+  const dlg = document.getElementById('gate'), form = dlg.querySelector('form'), done = dlg.querySelector('.done'), err = dlg.querySelector('.err'), go = form.querySelector('.go');
+  let file = '', doc = '';
+  const fail = m => { err.textContent = m; err.hidden = false; };
+  document.querySelectorAll('[data-gate]').forEach(b => b.addEventListener('click', e => {
+    e.preventDefault(); file = b.dataset.gate; doc = b.dataset.doc || 'Document';
+    dlg.querySelector('#gateT').textContent = doc; err.hidden = true; form.hidden = false; done.hidden = true; dlg.showModal(); form.email.focus();
+  }));
+  dlg.querySelectorAll('.x').forEach(b => b.addEventListener('click', () => dlg.close()));
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  form.addEventListener('submit', async e => {
+    e.preventDefault(); err.hidden = true;
+    const email = form.email.value.trim(), name = form.elements.name.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { fail('Please enter a valid email.'); form.email.focus(); return; }
+    go.disabled = true; go.textContent = 'One second';
+    try {
+      if (!form.website.value) {
+        const d = new URLSearchParams(); d.set(F.email, email); d.set(F.name, name); d.set(F.property, PROPERTY); d.set(F.doc, doc);
+        await fetch(FORM, {method: 'POST', mode: 'no-cors', body: d, keepalive: true});
+      }
+      const a = done.querySelector('a'); a.href = file; form.hidden = true; done.hidden = false;
+      const dl = document.createElement('a'); dl.href = file; dl.download = file.split('/').pop(); document.body.append(dl); dl.click(); dl.remove();
+    } catch (x) { fail('That didn’t go through. Check your connection and try again.'); }
+    go.disabled = false; go.textContent = 'Download';
+  });
+})();
+</script>
+<!--/gate-->
 </body>
 </html>
